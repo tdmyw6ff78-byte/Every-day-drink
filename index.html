@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飲料命運轉盤</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", "Apple LiGothic Medium", sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        h1 { font-size: 3rem; margin-bottom: 2rem; color: #ffd700; letter-spacing: 2px; }
+        .wheel-container { position: relative; width: 480px; height: 480px; margin-bottom: 3rem; }
+        .pointer {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent;
+            border-top: 45px solid #ff4d4d; z-index: 10; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+        }
+        canvas { width: 100%; height: 100%; border-radius: 50%; border: 10px solid #333; box-shadow: 0 15px 35px rgba(0,0,0,0.6); transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1); }
+        .btn {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            border: none; padding: 20px 60px; font-size: 1.8rem; font-weight: bold;
+            border-radius: 50px; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: 0.3s; letter-spacing: 1px;
+        }
+        .btn:hover { transform: scale(1.05); background: linear-gradient(135deg, #fff, #ffd700); }
+        .result { margin-top: 2.5rem; font-size: 2.5rem; color: #00ffcc; font-weight: bold; min-height: 60px; text-shadow: 0 0 10px rgba(0,255,204,0.3); }
+    </style>
+</head>
+<body>
+    <h1>今天喝哪杯？</h1>
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="900" height="900"></canvas>
+    </div>
+    <button class="btn" onclick="spin()">救救選擇障礙！</button>
+    <div class="result" id="result"></div>
+
+    <script>
+        const options = ["無糖紅茶加珍珠", "無糖綠茶加珍珠", "無糖烏龍加珍珠", "無糖拿鐵", "無糖拿鐵加珍珠"];
+        // 使用深淺交錯的質感暗色系，讓格子更明顯
+        const colors = ["#2c3e50", "#22313f", "#2c3e50", "#22313f", "#2c3e50"];
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function draw() {
+            const arc = (Math.PI * 2) / options.length;
+            ctx.clearRect(0,0,900,900);
+            
+            options.forEach((opt, i) => {
+                const angle = i * arc;
+                
+                // 1. 畫扇形格子
+                ctx.fillStyle = colors[i];
+                ctx.beginPath(); 
+                ctx.moveTo(450,450); 
+                ctx.arc(450,450,450, angle, angle + arc); 
+                ctx.fill();
+                
+                // 2. 繪製垂直直書文字
+                ctx.save();
+                ctx.translate(450, 450);
+                // 旋轉到扇形的正中間放射線上
+                ctx.rotate(angle + arc / 2);
+                
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 34px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                
+                // 將文字拆成單個字，由外往內垂直排列
+                const charSpacing = 42; // 每個字的間距
+                const startRadius = 380; // 第一個字出發的距離（靠近外圈）
+                
+                for (let j = 0; j < opt.length; j++) {
+                    ctx.save();
+                    // 計算每個字的位置
+                    const currentRadius = startRadius - (j * charSpacing);
+                    ctx.translate(currentRadius, 0);
+                    // 關鍵：把座標軸轉正，讓字體呈現垂直直立，不需要轉頭看
+                    ctx.rotate(-(angle + arc / 2)); 
+                    ctx.fillText(opt[j], 0, 0);
+                    ctx.restore();
+                }
+                
+                ctx.restore();
+            });
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('result').innerText = "命運轉動中...";
+            
+            // 每次點擊都基於當前角度再轉 5 圈以上 + 隨機角度
+            const totalSpin = currentRotation + (360 * 5) + Math.random() * 360;
+            currentRotation = totalSpin;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            
+            setTimeout(() => {
+                isSpinning = false;
+                const actualDeg = (currentRotation % 360);
+                // 計算正上方指針 (270度位置) 停在哪個格子
+                const idx = Math.floor(((270 - actualDeg + 360) % 360) / (360 / options.length));
+                document.getElementById('result').innerText = "🎯 就喝：" + options[idx];
+            }, 4000);
+        }
+        
+        // 初始繪製
+        draw();
+    </script>
+</body>
+</html>
