@@ -44,8 +44,16 @@
     <div class="result" id="result"></div>
 
     <script>
-        const options = ["無糖紅茶加珍珠", "無糖綠茶加珍珠", "無糖烏龍加珍珠", "無糖拿鐵", "無糖拿鐵加珍珠"];
-        // 使用深淺交錯的質感暗色系，讓格子更明顯
+        // 融入你要求的最新 5 個選項
+        const options = [
+            "無糖紅茶加珍珠", 
+            "無糖綠茶加珍珠", 
+            "無糖烏龍加珍珠", 
+            "無糖拿鐵", 
+            "無糖拿鐵加珍珠"
+        ];
+        
+        // 使用深淺交錯的質感暗色系
         const colors = ["#2c3e50", "#22313f", "#2c3e50", "#22313f", "#2c3e50"];
         const canvas = document.getElementById('wheel');
         const ctx = canvas.getContext('2d');
@@ -83,10 +91,9 @@
                 
                 for (let j = 0; j < opt.length; j++) {
                     ctx.save();
-                    // 計算每個字的位置
                     const currentRadius = startRadius - (j * charSpacing);
                     ctx.translate(currentRadius, 0);
-                    // 關鍵：把座標軸轉正，讓字體呈現垂直直立，不需要轉頭看
+                    // 關鍵：把座標軸轉正，讓字體呈現垂直直立
                     ctx.rotate(-(angle + arc / 2)); 
                     ctx.fillText(opt[j], 0, 0);
                     ctx.restore();
@@ -101,7 +108,6 @@
             isSpinning = true;
             document.getElementById('result').innerText = "命運轉動中...";
             
-            // 每次點擊都基於當前角度再轉 5 圈以上 + 隨機角度
             const totalSpin = currentRotation + (360 * 5) + Math.random() * 360;
             currentRotation = totalSpin;
             canvas.style.transform = `rotate(${currentRotation}deg)`;
